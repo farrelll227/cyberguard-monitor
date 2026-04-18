@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CyberGuard Live Monitor</title>
+    <style>
+        body { font-family: 'Courier New', Courier, monospace; background: #0d1117; color: #00ff00; }
+        .alert-card { border: 1px solid #30363d; padding: 10px; margin: 5px; border-left: 5px solid #00ff00; }
+        .high-severity { border-left: 5px solid #ff0000; background: #210000; animation: blink 1s infinite; }
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <h1>🛡️ CyberGuard Real-Time Monitor</h1>
+    <div id="alerts"></div>
+
+    <script>
+        const ws = new WebSocket("ws://localhost:8000/ws/alerts");
+        const container = document.getElementById('alerts');
+
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            const div = document.createElement('div');
+            div.className = `alert-card ${data.severity === 3 ? 'high-severity' : ''}`;
+            div.innerHTML = `[${data.time}] <b>${data.threat}</b> from ${data.ip}<br>Payload: ${data.payload}`;
+            container.prepend(div); // Munculkan yang terbaru di atas
+        };
+    </script>
+</body>
+</html>
